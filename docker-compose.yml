@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: cinemafia
+      POSTGRES_USER: cinemafia
+      POSTGRES_PASSWORD: dev
+    # Host port 5445 (distinct per repo so sibling projects can coexist;
+    # #1 Layered = 5442, #2 Modular = 5443, #3 Hexagonal = 5444,
+    # #4 Clean+DDD = 5445). Container stays on 5432.
+    # DATABASE_URL → ...@localhost:5445/cinemafia
+    ports: ["5445:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cinemafia -d cinemafia"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  postgres-data:
